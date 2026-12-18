@@ -145,3 +145,23 @@
 .menu-screen:has(.title-screen-layout) .menu-footer{width:min(1420px,100%);margin:0 auto;border-color:#ffffff18}
 @media(max-width:900px){.title-screen-layout{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:22px}.title-screen-layout .main-title{font-size:clamp(76px,10vw,112px)}.store-preview{height:320px}}
 @media(max-width:680px){.menu-screen:has(.title-screen-layout){padding:14px 14px 18px}.title-screen-layout{grid-template-columns:1fr;gap:18px;padding:14px 0}.title-screen-layout .main-title{font-size:clamp(78px,20vw,116px);margin:24px 0 16px}.title-screen-layout .tagline{margin:16px 0 20px}.title-screen-layout .menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.title-screen-layout .menu-action{min-height:51px;gap:7px;padding:6px 8px}.title-screen-layout .action-icon{width:27px;height:27px;flex-basis:27px;font-size:13px}.title-screen-layout .action-copy b{font-size:9px}.title-screen-layout .action-copy small{font-size:7px}.title-screen-layout .action-arrow{display:none}.title-screen-layout .menu-bottom-note{font-size:7px}.title-screen-side{gap:9px}.store-preview{height:245px;min-height:245px}.threat-strip{padding:8px}.equipment-strip>div{min-height:48px}.menu-screen:has(.title-screen-layout) .menu-footer{font-size:7px}}
+
+
+/* Fix: the original menu-content wrapper was capping the new two-column layout at 690px. */
+.menu-screen:has(.title-screen-layout) > .menu-content,
+.menu-screen:has(.title-screen-layout) .menu-content {
+  width: min(1420px, 100%);
+  max-width: 1420px;
+  margin: auto;
+  flex: 1 0 auto;
+}
+.menu-screen:has(.title-screen-layout) .title-screen-layout {
+  width: 100%;
+  max-width: 1420px;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+}
+@media (max-width: 680px) {
+  .menu-screen:has(.title-screen-layout) > .menu-content,
+  .menu-screen:has(.title-screen-layout) .menu-content { width:100%; }
+  .menu-screen:has(.title-screen-layout) .title-screen-layout { grid-template-columns:1fr; }
+}
