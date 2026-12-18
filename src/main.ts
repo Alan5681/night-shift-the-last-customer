@@ -524,6 +524,20 @@ class Game {
     }
     face.add(mesh(new THREE.BoxGeometry(0.18,0.035,0.035),shadow,[0,-0.11,0.24]));
     const glow=new THREE.PointLight(0xc52d22,0.85,3.2); glow.position.set(0,0.04,0.34); face.add(glow);
+    // Broken antler-like protrusions, exposed teeth and an uneven silhouette.
+    const hornMat = new THREE.MeshStandardMaterial({ color: '#3a3933', roughness: 0.9 });
+    for (const side of [-1, 1]) {
+      const horn = mesh(new THREE.ConeGeometry(0.075, 0.62, 7), hornMat, [side * 0.24, 2.88, -0.02]);
+      horn.rotation.z = side * -0.34; horn.rotation.x = side * 0.12; entity.add(horn);
+      const spike = mesh(new THREE.ConeGeometry(0.055, 0.48, 6), bone, [side * 0.48, 2.22, -0.04]);
+      spike.rotation.z = side * -1.1; entity.add(spike);
+    }
+    const mouth = mesh(new THREE.BoxGeometry(0.2, 0.075, 0.035), shadow, [0, 2.39, 0.31]); face.add(mouth);
+    for (let tooth = 0; tooth < 6; tooth++) {
+      const fang = mesh(new THREE.ConeGeometry(0.018, 0.085, 5), bone, [-0.075 + tooth * 0.03, 2.36, 0.34]);
+      fang.rotation.x = Math.PI; face.add(fang);
+    }
+    const collar = mesh(new THREE.TorusGeometry(0.29, 0.055, 6, 14), rust, [0, 2.28, 0]); collar.rotation.x = Math.PI / 2; entity.add(collar);
     entity.userData.limbs={leftArm:arms[0],rightArm:arms[1],leftLeg:legs[0],rightLeg:legs[1]};
     entity.position.set(0,0,-10.7); entity.visible=false; this.scene.add(entity); this.enemy=entity;
   }
