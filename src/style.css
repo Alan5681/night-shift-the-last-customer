@@ -18,3 +18,5 @@
 .primary-btn{box-shadow:0 4px 22px rgba(164,112,54,.12)}
 .toast{z-index:30}
 @media(max-width:720px){.hud-left{background:rgba(3,7,8,.9)}}
+
+.settings-panel select{height:42px;padding:0 12px;background:#101719;border:1px solid var(--line);color:var(--ink);outline:none;width:100%;}
