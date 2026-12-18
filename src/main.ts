@@ -216,7 +216,8 @@ class Game {
   private obstacles: THREE.Box3[] = [];
   private interactables: THREE.Object3D[] = [];
   private keys = new Set<string>();
-  private yaw = 0;
+  // Spawn facing the checkout/front windows (+Z), so W moves into the store.
+  private yaw = Math.PI;
   private pitch = 0;
   private moveSpeed = 3.6;
   private isPaused = false;
@@ -258,12 +259,12 @@ class Game {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7)); this.renderer.setSize(innerWidth, innerHeight);
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.88;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.mount.append(this.renderer.domElement);
-    this.scene.background = new THREE.Color('#080b0d'); this.scene.fog = new THREE.FogExp2('#11191b', 0.035);
-    this.camera.position.set(0, 1.65, 5); this.camera.rotation.order = 'YXZ'; this.player.position.set(0, 0, 5); this.player.add(this.camera); this.scene.add(this.player);
-    const flashlight = new THREE.SpotLight(0xd8e8ff, 65, 20, Math.PI / 8, 0.38, 1.4);
+    this.scene.background = new THREE.Color('#030506'); this.scene.fog = new THREE.FogExp2('#090e10', 0.052);
+    this.camera.position.set(0, 1.65, 5); this.camera.rotation.order = 'YXZ'; this.camera.rotation.set(0, this.yaw, 0, 'YXZ'); this.player.position.set(0, 0, 5); this.player.add(this.camera); this.scene.add(this.player);
+    const flashlight = new THREE.SpotLight(0xd8e8ff, 92, 25, Math.PI / 9, 0.42, 1.35);
     flashlight.position.set(0, 0, 0); flashlight.target = this.flashlightTarget; this.camera.add(flashlight); this.camera.add(this.flashlightTarget);
     this.flashlightTarget.position.set(0, 0, -1); this.flashlight = flashlight;
     this.buildMap(); this.buildAtmosphere(); this.buildCustomers(); this.buildEnemy();
@@ -292,7 +293,7 @@ class Game {
       facility: { wall: '#53646a', floor: '#343e43', accent: '#76b8bd' }
     };
     const palette = mapColors[this.currentMap];
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), this.mat(palette.floor, 0.48)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0; floor.receiveShadow = true; this.scene.add(floor);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshStandardMaterial({ color: palette.floor, roughness: 0.24, metalness: 0.18 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0; floor.receiveShadow = true; this.scene.add(floor);
     const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), this.mat('#1d2427')); ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 4.8; this.scene.add(ceiling);
     const wallMat = this.mat(palette.wall), dark = this.mat('#252d30'), metal = this.mat('#667175', 0.34, 0.64), wood = this.mat('#51483d'), label = this.mat(palette.accent, 0.5);
     this.addObstacle([0, 2.4, -12.7], [26, 4.8, 0.5], wallMat); this.addObstacle([0, 2.4, 12.7], [26, 4.8, 0.5], wallMat);
@@ -343,8 +344,28 @@ class Game {
     // Additional rooms hint at the locked staff-only back area.
     this.addObstacle([-8.8, 1.4, -9.8], [0.24, 2.8, 4.5], wood);
     const staffDoor = this.box(this.scene, 'staff only door', [-8.8, 1.35, -8.4], [0.18, 2.6, 1.6], dark); staffDoor.userData.action = 'staff'; staffDoor.userData.label = 'Staff only — locked'; this.interactables.push(staffDoor);
-    this.scene.add(new THREE.HemisphereLight(0x82908f, 0x151a1b, 1.0));
-    const keyLight = new THREE.DirectionalLight(0xc7d4d1, 0.28); keyLight.position.set(-6, 10, 5); keyLight.castShadow = true; keyLight.shadow.mapSize.set(1024, 1024); this.scene.add(keyLight);
+    // Floor grime, dried stains and scattered debris for a less sterile environment.
+    const grimeMat = new THREE.MeshStandardMaterial({ color: '#101719', roughness: 0.98, transparent: true, opacity: 0.62, depthWrite: false });
+    const rustMat = new THREE.MeshStandardMaterial({ color: '#321716', roughness: 0.96, transparent: true, opacity: 0.72, depthWrite: false });
+    for (let i = 0; i < 18; i++) {
+      const stain = new THREE.Mesh(new THREE.CircleGeometry(0.18 + Math.random() * 0.58, 9), i % 4 === 0 ? rustMat : grimeMat);
+      stain.rotation.x = -Math.PI / 2; stain.rotation.z = Math.random() * Math.PI;
+      stain.position.set(-10.5 + Math.random() * 21, 0.018 + i * 0.0002, -10 + Math.random() * 19);
+      stain.scale.set(0.6 + Math.random() * 1.8, 0.35 + Math.random() * 1.2, 1); this.scene.add(stain);
+    }
+    const debrisMat = this.mat('#171d1e', 0.96);
+    for (let i = 0; i < 22; i++) {
+      const debris = new THREE.Mesh(new THREE.BoxGeometry(0.08 + Math.random() * 0.24, 0.025, 0.12 + Math.random() * 0.22), debrisMat);
+      debris.position.set(-10 + Math.random() * 20, 0.035, -9 + Math.random() * 17);
+      debris.rotation.y = Math.random() * Math.PI; debris.castShadow = true; this.scene.add(debris);
+    }
+    const pipeMat = this.mat('#303a3b', 0.42, 0.72);
+    for (let x = -9; x <= 9; x += 6) {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 18, 8), pipeMat);
+      pipe.rotation.z = Math.PI / 2; pipe.position.set(x, 4.42, -5.8); this.scene.add(pipe);
+    }
+    this.scene.add(new THREE.HemisphereLight(0x82908f, 0x090c0d, 0.42));
+    const keyLight = new THREE.DirectionalLight(0x9aadb0, 0.16); keyLight.position.set(-6, 10, 5); keyLight.castShadow = true; keyLight.shadow.mapSize.set(1024, 1024); this.scene.add(keyLight);
   }
   private addTextSign(mesh: THREE.Mesh, text: string, color: string) {
     // Canvas text is generated locally; no external texture dependency.
@@ -354,7 +375,9 @@ class Game {
     const textPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 0.45), new THREE.MeshBasicMaterial({ map: texture, transparent: true })); textPlane.position.set(0, 4, -12.27); this.scene.add(textPlane);
   }
   private buildAtmosphere() {
-    const outsideGlow = new THREE.PointLight(0x435b61, 7, 14); outsideGlow.position.set(0, 2.6, 13.4); this.scene.add(outsideGlow);
+    const outsideGlow = new THREE.PointLight(0x435b61, 4.5, 14); outsideGlow.position.set(0, 2.6, 13.4); this.scene.add(outsideGlow);
+    const emergency = new THREE.PointLight(0x8f1717, 2.2, 10, 2); emergency.position.set(-8.3, 2.5, -9.8); this.scene.add(emergency);
+    const sickly = new THREE.PointLight(0x9aaf91, 1.4, 8, 2); sickly.position.set(7.8, 2.1, -5.2); this.scene.add(sickly);
     const rain = new THREE.Group();
     for (let i = 0; i < 100; i++) {
       const drop = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.16, 0.012), new THREE.MeshBasicMaterial({ color: '#829da6', transparent: true, opacity: 0.23 }));
@@ -608,10 +631,9 @@ class Game {
     state.socket?.emit('player:revive', nearby.id, (result: any) => result?.ok ? this.showCaption(`You helped ${nearby.name} back up.`) : this.showCaption(result?.error || 'Revive failed.'));
   }
   private readMovementInput() {
-    // Physical key codes make the requested layout explicit: W forward,
-    // A left, S backward, D right. Arrow keys are optional equivalents.
-    const forward=Number(this.keys.has('KeyW')||this.keys.has('ArrowUp'))-Number(this.keys.has('KeyS')||this.keys.has('ArrowDown'));
-    const strafe=Number(this.keys.has('KeyD')||this.keys.has('ArrowRight'))-Number(this.keys.has('KeyA')||this.keys.has('ArrowLeft'));
+    // QWERTY physical key mapping. Do not infer movement from keyboard characters.
+    const forward = (this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0) - (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0);
+    const strafe = (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0);
     return {forward,strafe};
   }
   private moveLocal(dt: number) {
@@ -624,12 +646,10 @@ class Game {
       }
       return;
     }
-    // Use the actual camera basis so forward is always where the player is looking.
-    const forwardDirection=this.camera.getWorldDirection(new THREE.Vector3());
-    forwardDirection.y=0;
-    if(forwardDirection.lengthSq()>0) forwardDirection.normalize();
-    const rightDirection=new THREE.Vector3().crossVectors(forwardDirection,new THREE.Vector3(0,1,0)).normalize();
-    const direction=forwardDirection.multiplyScalar(input.forward).addScaledVector(rightDirection,input.strafe);
+    // Standard FPS axes derived from yaw only: W forward, A left, S back, D right.
+    const forwardDirection = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+    const rightDirection = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    const direction = forwardDirection.multiplyScalar(input.forward).addScaledVector(rightDirection, input.strafe);
     if(direction.lengthSq()) direction.normalize().multiplyScalar(this.moveSpeed*dt);
     const tryX=this.player.position.x+direction.x, tryZ=this.player.position.z+direction.z;
     const box=new THREE.Box3(new THREE.Vector3(tryX-0.3,0,this.player.position.z-0.3),new THREE.Vector3(tryX+0.3,2,this.player.position.z+0.3));
