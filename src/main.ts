@@ -532,9 +532,9 @@ class Game {
       const spike = mesh(new THREE.ConeGeometry(0.055, 0.48, 6), bone, [side * 0.48, 2.22, -0.04]);
       spike.rotation.z = side * -1.1; entity.add(spike);
     }
-    const mouth = mesh(new THREE.BoxGeometry(0.2, 0.075, 0.035), shadow, [0, 2.39, 0.31]); face.add(mouth);
+    const mouth = mesh(new THREE.BoxGeometry(0.2, 0.075, 0.035), shadow, [0, -0.13, 0.31]); face.add(mouth);
     for (let tooth = 0; tooth < 6; tooth++) {
-      const fang = mesh(new THREE.ConeGeometry(0.018, 0.085, 5), bone, [-0.075 + tooth * 0.03, 2.36, 0.34]);
+      const fang = mesh(new THREE.ConeGeometry(0.018, 0.085, 5), bone, [-0.075 + tooth * 0.03, -0.16, 0.34]);
       fang.rotation.x = Math.PI; face.add(fang);
     }
     const collar = mesh(new THREE.TorusGeometry(0.29, 0.055, 6, 14), rust, [0, 2.28, 0]); collar.rotation.x = Math.PI / 2; entity.add(collar);
