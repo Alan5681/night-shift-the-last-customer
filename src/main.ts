@@ -650,6 +650,21 @@ class Game {
     const strafe = (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0);
     return {forward,strafe};
   }
+  // Shared swept-step collision for the player and AI actors. Resolve X and Z
+  // separately so actors slide along walls instead of getting stuck on corners.
+  private moveActorWithCollision(actor: THREE.Object3D, dx: number, dz: number, radius = 0.32, height = 1.9) {
+    const blocked = (x: number, z: number) => {
+      const bounds = new THREE.Box3(
+        new THREE.Vector3(x - radius, 0, z - radius),
+        new THREE.Vector3(x + radius, height, z + radius)
+      );
+      return this.obstacles.some(obstacle => obstacle.intersectsBox(bounds));
+    };
+    const nextX = actor.position.x + dx;
+    if (!blocked(nextX, actor.position.z)) actor.position.x = nextX;
+    const nextZ = actor.position.z + dz;
+    if (!blocked(actor.position.x, nextZ)) actor.position.z = nextZ;
+  }
   private moveLocal(dt: number) {
     const input=this.readMovementInput();
     if(this.multiplayer){
@@ -665,11 +680,7 @@ class Game {
     const rightDirection = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     const direction = forwardDirection.multiplyScalar(input.forward).addScaledVector(rightDirection, input.strafe);
     if(direction.lengthSq()) direction.normalize().multiplyScalar(this.moveSpeed*dt);
-    const tryX=this.player.position.x+direction.x, tryZ=this.player.position.z+direction.z;
-    const box=new THREE.Box3(new THREE.Vector3(tryX-0.3,0,this.player.position.z-0.3),new THREE.Vector3(tryX+0.3,2,this.player.position.z+0.3));
-    if(!this.obstacles.some(o=>o.intersectsBox(box))) this.player.position.x=tryX;
-    const boxZ=new THREE.Box3(new THREE.Vector3(this.player.position.x-0.3,0,tryZ-0.3),new THREE.Vector3(this.player.position.x+0.3,2,tryZ+0.3));
-    if(!this.obstacles.some(o=>o.intersectsBox(boxZ))) this.player.position.z=tryZ;
+    this.moveActorWithCollision(this.player, direction.x, direction.z, 0.34, 1.85);
   }
   private director(dt: number) {
     this.elapsed += dt;
@@ -709,7 +720,15 @@ class Game {
         const waypoint = customer.userData.waypoint as THREE.Vector3;
         if (customer.position.distanceTo(waypoint) < 0.7) waypoint.set(index ? -4.8 : 4.2, 0, index ? -6 : 5);
         const dir = waypoint.clone().sub(customer.position); dir.y = 0;
-        if (dir.lengthSq()) customer.position.add(dir.normalize().multiplyScalar(customer.userData.speed * dt));
+        if (dir.lengthSq()) {
+          const step = dir.normalize().multiplyScalar(customer.userData.speed * dt);
+          const before = customer.position.clone();
+          this.moveActorWithCollision(customer, step.x, step.z, 0.34, 1.85);
+          // If a shelf blocks the route, choose a different aisle target rather than walking in place.
+          if (customer.position.distanceTo(before) < 0.0005 && Math.random() < 0.035) {
+            waypoint.set(index ? 8.8 : -8.8, 0, index ? 4.5 : -5.5);
+          }
+        }
         customer.lookAt(waypoint.x, 1, waypoint.z);
       }
       const walk = Math.sin(this.elapsed * 5 + Number(customer.userData.phase || 0)) * (staring ? 0.04 : 0.42);
@@ -735,7 +754,10 @@ class Game {
       if (this.enemyActive && !this.multiplayer) {
         const target = this.player.position.clone(); target.y = 0;
         const dir = target.sub(this.enemy.position); const dist = dir.length();
-        if (dist > 1.25) this.enemy.position.add(dir.normalize().multiplyScalar((state.currentNight >= 4 ? 1.4 : 0.86) * dt));
+        if (dist > 1.25) {
+          const step = dir.normalize().multiplyScalar((state.currentNight >= 4 ? 1.4 : 0.86) * dt);
+          this.moveActorWithCollision(this.enemy, step.x, step.z, 0.48, 3.2);
+        }
         this.enemy.lookAt(this.player.position.x, 1.2, this.player.position.z);
         const gait = Math.sin(this.elapsed * 3.2) * 0.16;
         const limbs = this.enemy.userData.limbs;
