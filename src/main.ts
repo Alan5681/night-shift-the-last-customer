@@ -714,7 +714,7 @@ class Game {
     this.customers.forEach((customer, index) => {
       const staring = customer.userData.suspicious && this.elapsed > 55;
       if (staring) {
-        customer.lookAt(this.camera.position.x, 1.2, this.camera.position.z);
+        customer.lookAt(this.camera.position.x, customer.position.y, this.camera.position.z);
         if (Math.random() < 0.002) this.showCaption('The customer is staring directly at you.', 3);
       } else {
         const waypoint = customer.userData.waypoint as THREE.Vector3;
@@ -729,7 +729,7 @@ class Game {
             waypoint.set(index ? 8.8 : -8.8, 0, index ? 4.5 : -5.5);
           }
         }
-        customer.lookAt(waypoint.x, 1, waypoint.z);
+        customer.lookAt(waypoint.x, customer.position.y, waypoint.z);
       }
       const walk = Math.sin(this.elapsed * 5 + Number(customer.userData.phase || 0)) * (staring ? 0.04 : 0.42);
       const cycle = customer.userData.walkCycle;
