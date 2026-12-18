@@ -19,9 +19,9 @@ const TASK_LABELS: Record<TaskId, string> = {
   'inspect-phone': 'Answer the telephone', 'check-cameras': 'Check the security cameras', 'lock-front-door': 'Lock the front door'
 };
 
-const storedSettings = safeJson(localStorage.getItem(SETTINGS_KEY), { sensitivity: 0.0022, fov: 76, volume: 0.55, invertY: false });
+const storedSettings = safeJson(localStorage.getItem(SETTINGS_KEY), { sensitivity: 0.0022, fov: 76, volume: 0.55, invertY: false, quality: 'medium' });
 const state = {
-  settings: storedSettings as { sensitivity: number; fov: number; volume: number; invertY: boolean },
+  settings: { sensitivity: storedSettings.sensitivity ?? 0.0022, fov: storedSettings.fov ?? 76, volume: storedSettings.volume ?? 0.55, invertY: storedSettings.invertY ?? false, quality: storedSettings.quality ?? 'medium' as 'super-low' | 'low' | 'medium' | 'high' },
   playerId: getPlayerId(), name: localStorage.getItem('nightshift.name') || 'Night Worker',
   completedNights: Number(safeJson(localStorage.getItem(SAVE_KEY), { completedNights: 0 }).completedNights) || 0,
   unlockedMaps: ['store'] as MapId[], achievements: [] as string[], cosmetics: { uniform: '#d8e1ec' },
@@ -30,6 +30,7 @@ const state = {
   health: 100, battery: 100, gameActive: false, chatOpen: false
 };
 
+function graphicsShadowMapSize() { return ({ 'super-low': 256, low: 256, medium: 512, high: 1024 } as Record<string, number>)[state.settings.quality || 'medium']; }
 function safeJson(value: string | null, fallback: any) { try { return value ? JSON.parse(value) : fallback; } catch { return fallback; } }
 function getPlayerId() {
   let id = localStorage.getItem(PLAYER_KEY);
@@ -157,12 +158,12 @@ function updateLobbyView(room: LobbyView) {
   const start = document.querySelector<HTMLButtonElement>('#start-btn'); if (start) start.disabled = room.hostId !== state.playerId;
 }
 function renderSettings() {
-  menuShell(`<button class="back-link" id="back">← BACK</button><h2 class="section-title">SETTINGS</h2><p class="section-copy">Tune your equipment before the doors lock.</p><div class="settings-panel"><label>MOUSE SENSITIVITY <span id="sens-val">${state.settings.sensitivity.toFixed(4)}</span><input id="sensitivity" type="range" min="0.0008" max="0.005" step="0.0001" value="${state.settings.sensitivity}" /></label><label>FIELD OF VIEW <span id="fov-val">${state.settings.fov}°</span><input id="fov" type="range" min="60" max="100" value="${state.settings.fov}" /></label><label>MASTER VOLUME <span id="volume-val">${Math.round(state.settings.volume * 100)}%</span><input id="volume" type="range" min="0" max="1" step="0.05" value="${state.settings.volume}" /></label><label class="toggle-row">INVERT LOOK<input id="invert-y" type="checkbox" ${state.settings.invertY ? 'checked' : ''} /></label><label class="toggle-row">DISPLAY NAME<input id="display-name" maxlength="24" value="${escapeHtml(state.name)}" /></label><button class="primary-btn wide" id="save-settings">SAVE SETTINGS</button></div>`, 'SYSTEM CONFIGURATION');
+  menuShell(`<button class="back-link" id="back">← BACK</button><h2 class="section-title">SETTINGS</h2><p class="section-copy">Tune your equipment before the doors lock.</p><div class="settings-panel"><label>GRAPHICS QUALITY<select id="graphics-quality"><option value="super-low" ${state.settings.quality === 'super-low' ? 'selected' : ''}>SUPER LOW — BEST PERFORMANCE</option><option value="low" ${state.settings.quality === 'low' ? 'selected' : ''}>LOW</option><option value="medium" ${state.settings.quality === 'medium' ? 'selected' : ''}>MEDIUM — BALANCED</option><option value="high" ${state.settings.quality === 'high' ? 'selected' : ''}>HIGH — BEST VISUALS</option></select></label><label>MOUSE SENSITIVITY <span id="sens-val">${state.settings.sensitivity.toFixed(4)}</span><input id="sensitivity" type="range" min="0.0008" max="0.005" step="0.0001" value="${state.settings.sensitivity}" /></label><label>FIELD OF VIEW <span id="fov-val">${state.settings.fov}°</span><input id="fov" type="range" min="60" max="100" value="${state.settings.fov}" /></label><label>MASTER VOLUME <span id="volume-val">${Math.round(state.settings.volume * 100)}%</span><input id="volume" type="range" min="0" max="1" step="0.05" value="${state.settings.volume}" /></label><label class="toggle-row">INVERT LOOK<input id="invert-y" type="checkbox" ${state.settings.invertY ? 'checked' : ''} /></label><label class="toggle-row">DISPLAY NAME<input id="display-name" maxlength="24" value="${escapeHtml(state.name)}" /></label><button class="primary-btn wide" id="save-settings">SAVE SETTINGS</button></div>`, 'SYSTEM CONFIGURATION');
   document.querySelector('#back')?.addEventListener('click', renderMainMenu);
   const bindRange = (id: string, valueId: string, format: (n: number) => string) => document.querySelector<HTMLInputElement>(`#${id}`)?.addEventListener('input', e => { const n = Number((e.target as HTMLInputElement).value); const el = document.querySelector(`#${valueId}`); if (el) el.textContent = format(n); });
   bindRange('sensitivity', 'sens-val', n => n.toFixed(4)); bindRange('fov', 'fov-val', n => `${n}°`); bindRange('volume', 'volume-val', n => `${Math.round(n * 100)}%`);
   document.querySelector('#save-settings')?.addEventListener('click', () => {
-    state.settings = { sensitivity: Number((document.querySelector('#sensitivity') as HTMLInputElement).value), fov: Number((document.querySelector('#fov') as HTMLInputElement).value), volume: Number((document.querySelector('#volume') as HTMLInputElement).value), invertY: (document.querySelector('#invert-y') as HTMLInputElement).checked };
+    state.settings = { sensitivity: Number((document.querySelector('#sensitivity') as HTMLInputElement).value), fov: Number((document.querySelector('#fov') as HTMLInputElement).value), volume: Number((document.querySelector('#volume') as HTMLInputElement).value), invertY: (document.querySelector('#invert-y') as HTMLInputElement).checked, quality: (document.querySelector('#graphics-quality') as HTMLSelectElement).value as 'super-low' | 'low' | 'medium' | 'high' };
     state.name = (document.querySelector<HTMLInputElement>('#display-name')?.value || 'Night Worker').trim().slice(0, 24) || 'Night Worker';
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); localStorage.setItem('nightshift.name', state.name); renderMainMenu();
   });
@@ -256,9 +257,11 @@ class Game {
   constructor(private mount: HTMLDivElement, multiplayer: boolean, snapshot?: any) {
     this.multiplayer = multiplayer; this.currentMap = multiplayer ? (state.lobby?.map || 'store') : state.selectedMap;
     this.mapLabel = MAP_NAMES[this.currentMap]; this.lobbySnapshot = snapshot;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7)); this.renderer.setSize(innerWidth, innerHeight);
-    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const quality = state.settings.quality || 'medium';
+    const graphics = { 'super-low': { pixelRatio: 0.65, shadows: false }, low: { pixelRatio: 0.85, shadows: false }, medium: { pixelRatio: 1.2, shadows: true }, high: { pixelRatio: 1.7, shadows: true } }[quality];
+    this.renderer = new THREE.WebGLRenderer({ antialias: quality === 'high' || quality === 'medium', powerPreference: quality === 'super-low' || quality === 'low' ? 'low-power' : 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, graphics.pixelRatio)); this.renderer.setSize(innerWidth, innerHeight);
+    this.renderer.shadowMap.enabled = graphics.shadows; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.88;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.mount.append(this.renderer.domElement);
@@ -365,7 +368,7 @@ class Game {
       pipe.rotation.z = Math.PI / 2; pipe.position.set(x, 4.42, -5.8); this.scene.add(pipe);
     }
     this.scene.add(new THREE.HemisphereLight(0x82908f, 0x090c0d, 0.42));
-    const keyLight = new THREE.DirectionalLight(0x9aadb0, 0.16); keyLight.position.set(-6, 10, 5); keyLight.castShadow = true; keyLight.shadow.mapSize.set(1024, 1024); this.scene.add(keyLight);
+    const keyLight = new THREE.DirectionalLight(0x9aadb0, 0.16); keyLight.position.set(-6, 10, 5); keyLight.castShadow = true; keyLight.shadow.mapSize.set(graphicsShadowMapSize(), graphicsShadowMapSize()); this.scene.add(keyLight);
   }
   private addTextSign(mesh: THREE.Mesh, text: string, color: string) {
     // Canvas text is generated locally; no external texture dependency.
@@ -379,7 +382,8 @@ class Game {
     const emergency = new THREE.PointLight(0x8f1717, 2.2, 10, 2); emergency.position.set(-8.3, 2.5, -9.8); this.scene.add(emergency);
     const sickly = new THREE.PointLight(0x9aaf91, 1.4, 8, 2); sickly.position.set(7.8, 2.1, -5.2); this.scene.add(sickly);
     const rain = new THREE.Group();
-    for (let i = 0; i < 100; i++) {
+    const rainCount = ({ 'super-low': 12, low: 35, medium: 70, high: 100 } as Record<string, number>)[state.settings.quality || 'medium'];
+    for (let i = 0; i < rainCount; i++) {
       const drop = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.16, 0.012), new THREE.MeshBasicMaterial({ color: '#829da6', transparent: true, opacity: 0.23 }));
       drop.position.set((Math.random() - 0.5) * 24, Math.random() * 5, 13 + Math.random() * 8); drop.userData.fall = 3 + Math.random() * 2; rain.add(drop);
     }
