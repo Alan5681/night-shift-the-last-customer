@@ -363,22 +363,151 @@ class Game {
     this.scene.add(rain); (this as any).rain = rain;
     const hum = new THREE.PointLight(0xc2d6cf, 0.65, 7); hum.position.set(-10.5, 2.4, -1); this.scene.add(hum);
   }
+  private createHumanModel(appearance: { jacket: string; pants: string; skin: string; hair: string; accent: string }) {
+    const root = new THREE.Group();
+    const jacket = this.mat(appearance.jacket, 0.9);
+    const pants = this.mat(appearance.pants, 0.94);
+    const skin = this.mat(appearance.skin, 0.86);
+    const hair = this.mat(appearance.hair, 0.98);
+    const shirt = this.mat(appearance.accent, 0.82);
+    const dark = this.mat('#171b1d', 0.8);
+    const metal = this.mat('#9b8a6d', 0.42, 0.35);
+    const makeMesh = (geometry: THREE.BufferGeometry, material: THREE.Material, position: [number, number, number]) => {
+      const part = new THREE.Mesh(geometry, material);
+      part.position.set(...position); part.castShadow = true; part.receiveShadow = true;
+      return part;
+    };
+
+    // Layered work jacket, shirt front, collar, buttons and a small employee badge.
+    const torso = makeMesh(new THREE.CapsuleGeometry(0.32, 0.5, 5, 12), jacket, [0, 1.12, 0]);
+    torso.scale.set(1.06, 1.02, 0.82); root.add(torso);
+    const shirtFront = makeMesh(new THREE.BoxGeometry(0.2, 0.48, 0.035), shirt, [0, 1.15, 0.255]); root.add(shirtFront);
+    const lapelLeft = makeMesh(new THREE.BoxGeometry(0.12, 0.37, 0.045), jacket, [-0.105, 1.22, 0.275]);
+    lapelLeft.rotation.z = -0.18; root.add(lapelLeft);
+    const lapelRight = makeMesh(new THREE.BoxGeometry(0.12, 0.37, 0.045), jacket, [0.105, 1.22, 0.275]);
+    lapelRight.rotation.z = 0.18; root.add(lapelRight);
+    const badge = makeMesh(new THREE.BoxGeometry(0.105, 0.12, 0.025), metal, [-0.2, 1.27, 0.28]); root.add(badge);
+    const belt = makeMesh(new THREE.BoxGeometry(0.48, 0.075, 0.33), dark, [0, 0.77, 0]); root.add(belt);
+    const buckle = makeMesh(new THREE.BoxGeometry(0.075, 0.055, 0.025), metal, [0, 0.77, 0.18]); root.add(buckle);
+
+    // Neck and a shaped head with ears, hairline, eyes, brows and nose.
+    const neck = makeMesh(new THREE.CylinderGeometry(0.085, 0.1, 0.18, 10), skin, [0, 1.58, 0]); root.add(neck);
+    const head = new THREE.Group(); head.position.set(0, 1.76, 0); root.add(head);
+    const skull = makeMesh(new THREE.SphereGeometry(0.215, 18, 14), skin, [0, 0.045, 0]); skull.scale.set(0.92, 1.08, 0.9); head.add(skull);
+    const hairCap = makeMesh(new THREE.SphereGeometry(0.22, 16, 10), hair, [0, 0.17, -0.015]); hairCap.scale.set(1.02, 0.55, 0.98); head.add(hairCap);
+    for (const side of [-1, 1]) {
+      head.add(makeMesh(new THREE.SphereGeometry(0.052, 10, 8), skin, [side * 0.205, 0.035, 0]));
+      const eyeWhite = makeMesh(new THREE.SphereGeometry(0.034, 10, 8), this.mat('#d8d4c8', 0.48), [side * 0.078, 0.055, 0.185]);
+      eyeWhite.scale.set(1, 0.72, 0.6); head.add(eyeWhite);
+      head.add(makeMesh(new THREE.SphereGeometry(0.017, 8, 8), dark, [side * 0.078, 0.055, 0.207]));
+      const brow = makeMesh(new THREE.BoxGeometry(0.09, 0.022, 0.025), hair, [side * 0.078, 0.112, 0.19]);
+      brow.rotation.z = side * -0.08; head.add(brow);
+    }
+    const nose = makeMesh(new THREE.SphereGeometry(0.035, 8, 8), skin, [0, 0.015, 0.205]); nose.scale.set(0.8, 1.15, 0.9); head.add(nose);
+    head.add(makeMesh(new THREE.BoxGeometry(0.09, 0.018, 0.018), dark, [0, -0.075, 0.195]));
+
+    // Pivoted arms and legs give the character a readable silhouette and a walk cycle.
+    const arms: THREE.Group[] = [];
+    const legs: THREE.Group[] = [];
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(side * 0.37, 1.38, 0); root.add(arm);
+      arm.add(makeMesh(new THREE.CapsuleGeometry(0.115, 0.34, 4, 9), jacket, [0, -0.2, 0]));
+      const forearm = new THREE.Group(); forearm.position.y = -0.38; arm.add(forearm);
+      forearm.add(makeMesh(new THREE.CapsuleGeometry(0.088, 0.31, 4, 9), jacket, [0, -0.16, 0.015]));
+      forearm.add(makeMesh(new THREE.SphereGeometry(0.075, 10, 8), skin, [0, -0.37, 0.035]));
+      const cuff = makeMesh(new THREE.CylinderGeometry(0.09, 0.09, 0.075, 10), dark, [0, -0.31, 0.015]); forearm.add(cuff);
+      arms.push(arm);
+
+      const leg = new THREE.Group(); leg.position.set(side * 0.16, 0.68, 0); root.add(leg);
+      leg.add(makeMesh(new THREE.CapsuleGeometry(0.13, 0.34, 4, 9), pants, [0, -0.17, 0]));
+      leg.add(makeMesh(new THREE.CapsuleGeometry(0.095, 0.28, 4, 9), pants, [0, -0.51, 0]));
+      leg.add(makeMesh(new THREE.BoxGeometry(0.2, 0.12, 0.34), dark, [0, -0.7, 0.065]));
+      leg.add(makeMesh(new THREE.BoxGeometry(0.205, 0.035, 0.34), metal, [0, -0.765, 0.065]));
+      legs.push(leg);
+    }
+    root.userData.walkCycle = { leftArm: arms[0], rightArm: arms[1], leftLeg: legs[0], rightLeg: legs[1], head };
+    return root;
+  }
+
   private buildCustomers() {
     for (let i = 0; i < 2; i++) {
-      const customer = new THREE.Group();
-      const coat = new THREE.Mesh(new THREE.CapsuleGeometry(0.31, 0.9, 4, 8), this.mat(i === 0 ? '#20292d' : '#3a3532'));
-      coat.position.y = 0.92; customer.add(coat);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), this.mat('#7d7470')); head.position.y = 1.72; customer.add(head);
-      customer.position.set(i === 0 ? -2.7 : 7.0, 0, i === 0 ? -7 : -5.2); customer.userData.waypoint = new THREE.Vector3(i === 0 ? 2.4 : -5.4, 0, i === 0 ? 4 : 1);
-      customer.userData.speed = 0.28 + i * 0.08; customer.userData.suspicious = i === 1; this.scene.add(customer); this.customers.push(customer);
+      const customer = this.createHumanModel({
+        jacket: i === 0 ? '#26343a' : '#51433c',
+        pants: i === 0 ? '#172126' : '#292523',
+        skin: i === 0 ? '#927767' : '#ad8b74',
+        hair: i === 0 ? '#171b1d' : '#30251f',
+        accent: i === 0 ? '#a9a18b' : '#777d78'
+      });
+      customer.position.set(i === 0 ? -2.7 : 7.0, 0, i === 0 ? -7 : -5.2);
+      customer.userData.waypoint = new THREE.Vector3(i === 0 ? 2.4 : -5.4, 0, i === 0 ? 4 : 1);
+      customer.userData.speed = 0.28 + i * 0.08;
+      customer.userData.suspicious = i === 1;
+      customer.userData.phase = i * 1.7;
+      this.scene.add(customer); this.customers.push(customer);
     }
   }
   private buildEnemy() {
     const entity = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.43, 1.15, 5, 8), new THREE.MeshStandardMaterial({ color: '#090b0d', roughness: 1 })); body.position.y = 1.05; entity.add(body);
-    const face = new THREE.Mesh(new THREE.SphereGeometry(0.31, 14, 10), new THREE.MeshStandardMaterial({ color: '#171b1c', roughness: 1 })); face.position.y = 1.95; entity.add(face);
-    const eyesMat = new THREE.MeshBasicMaterial({ color: '#b33c31' });
-    for (const x of [-0.115, 0.115]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), eyesMat); eye.position.set(x, 2.0, -0.28); entity.add(eye); }
+    const shadow = new THREE.MeshStandardMaterial({ color: '#080a0c', roughness: 1, metalness: 0 });
+    const charcoal = new THREE.MeshStandardMaterial({ color: '#171b1e', roughness: 0.96 });
+    const bone = new THREE.MeshStandardMaterial({ color: '#4c4b47', roughness: 0.92 });
+    const makeMesh = (geometry: THREE.BufferGeometry, material: THREE.Material, position: [number, number, number]) => {
+      const part = new THREE.Mesh(geometry, material);
+      part.position.set(...position); part.castShadow = true; part.receiveShadow = true;
+      return part;
+    };
+
+    // A tall, narrow silhouette beneath a ragged coat makes the threat readable at a distance.
+    const cloak = makeMesh(new THREE.ConeGeometry(0.58, 1.55, 10, 2), shadow, [0, 0.95, 0]);
+    cloak.scale.set(1, 1, 0.78); entity.add(cloak);
+    const torso = makeMesh(new THREE.CapsuleGeometry(0.34, 0.86, 5, 12), charcoal, [0, 1.68, 0]);
+    torso.scale.set(1, 1.15, 0.72); entity.add(torso);
+    for (let rib = 0; rib < 4; rib++) {
+      const detail = makeMesh(new THREE.BoxGeometry(0.38 - rib * 0.025, 0.035, 0.035), bone, [0, 1.82 - rib * 0.13, 0.245]);
+      detail.rotation.z = rib % 2 ? 0.025 : -0.025; entity.add(detail);
+    }
+    const shoulder = makeMesh(new THREE.SphereGeometry(0.43, 12, 8), shadow, [0, 2.03, 0]);
+    shoulder.scale.set(1.2, 0.55, 0.76); entity.add(shoulder);
+
+    const arms: THREE.Group[] = [];
+    const legs: THREE.Group[] = [];
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(side * 0.4, 1.94, 0); arm.rotation.z = side * -0.12; entity.add(arm);
+      arm.add(makeMesh(new THREE.CapsuleGeometry(0.12, 0.48, 4, 8), charcoal, [0, -0.28, 0]));
+      const forearm = new THREE.Group(); forearm.position.y = -0.55; arm.add(forearm);
+      forearm.add(makeMesh(new THREE.CapsuleGeometry(0.085, 0.5, 4, 8), shadow, [0, -0.28, 0]));
+      forearm.add(makeMesh(new THREE.SphereGeometry(0.1, 9, 7), charcoal, [0, -0.56, 0.02]));
+      for (let finger = 0; finger < 3; finger++) {
+        const claw = makeMesh(new THREE.ConeGeometry(0.025, 0.2, 5), bone, [(finger - 1) * 0.075, -0.68, 0.08]);
+        claw.rotation.x = Math.PI; forearm.add(claw);
+      }
+      arms.push(arm);
+
+      const leg = new THREE.Group(); leg.position.set(side * 0.17, 0.65, 0); entity.add(leg);
+      leg.add(makeMesh(new THREE.CapsuleGeometry(0.13, 0.5, 4, 8), shadow, [0, -0.3, 0]));
+      leg.add(makeMesh(new THREE.CapsuleGeometry(0.085, 0.35, 4, 8), charcoal, [0, -0.69, 0]));
+      legs.push(leg);
+    }
+    // Uneven hanging fabric strips keep its outline from looking like a plain capsule.
+    for (let i = 0; i < 5; i++) {
+      const strip = makeMesh(new THREE.BoxGeometry(0.12, 0.72 + (i % 2) * 0.18, 0.045), shadow, [-0.42 + i * 0.21, 0.82 + (i % 2) * 0.08, 0.1]);
+      strip.rotation.z = (i - 2) * 0.11; entity.add(strip);
+    }
+
+    // Pale, featureless face with deep sockets and a small, unmistakable red eye-glow.
+    const head = new THREE.Group(); head.position.set(0, 2.48, 0); entity.add(head);
+    const skull = makeMesh(new THREE.SphereGeometry(0.28, 16, 12), bone, [0, 0.02, 0]);
+    skull.scale.set(0.86, 1.22, 0.82); head.add(skull);
+    for (const side of [-1, 1]) {
+      head.add(makeMesh(new THREE.SphereGeometry(0.075, 10, 8), shadow, [side * 0.105, 0.055, 0.205]));
+      head.add(makeMesh(new THREE.SphereGeometry(0.038, 10, 8), new THREE.MeshBasicMaterial({ color: '#d14a3b' }), [side * 0.105, 0.055, 0.245]));
+      const brow = makeMesh(new THREE.BoxGeometry(0.14, 0.045, 0.06), shadow, [side * 0.105, 0.145, 0.2]);
+      brow.rotation.z = side * 0.15; head.add(brow);
+    }
+    head.add(makeMesh(new THREE.BoxGeometry(0.17, 0.055, 0.04), shadow, [0, -0.105, 0.21]));
+    const eyeGlow = new THREE.PointLight(0xb62d25, 0.65, 2.6); eyeGlow.position.set(0, 0.06, 0.34); head.add(eyeGlow);
+
+    entity.userData.limbs = { leftArm: arms[0], rightArm: arms[1], leftLeg: legs[0], rightLeg: legs[1] };
     entity.position.set(0, 0, -10.7); entity.visible = false; this.scene.add(entity); this.enemy = entity;
   }
   private bindControls() {
@@ -491,7 +620,8 @@ class Game {
     }
     const forward = Number(this.keys.has('KeyW') || this.keys.has('ArrowUp')) - Number(this.keys.has('KeyS') || this.keys.has('ArrowDown'));
     const strafe = Number(this.keys.has('KeyD') || this.keys.has('ArrowRight')) - Number(this.keys.has('KeyA') || this.keys.has('ArrowLeft'));
-    const direction = new THREE.Vector3(Math.sin(this.yaw) * forward + Math.cos(this.yaw) * strafe, 0, -Math.cos(this.yaw) * forward + Math.sin(this.yaw) * strafe);
+    // Match movement to the camera's actual forward (-Z) and right (+X) axes.
+    const direction = new THREE.Vector3(-Math.sin(this.yaw) * forward + Math.cos(this.yaw) * strafe, 0, -Math.cos(this.yaw) * forward - Math.sin(this.yaw) * strafe);
     if (direction.lengthSq()) direction.normalize().multiplyScalar(this.moveSpeed * dt);
     const tryX = this.player.position.x + direction.x, tryZ = this.player.position.z + direction.z;
     const box = new THREE.Box3(new THREE.Vector3(tryX - 0.3, 0, this.player.position.z - 0.3), new THREE.Vector3(tryX + 0.3, 2, this.player.position.z + 0.3));
@@ -529,11 +659,23 @@ class Game {
   }
   private updateActors(dt: number) {
     this.customers.forEach((customer, index) => {
-      if (customer.userData.suspicious && this.elapsed > 55) { customer.lookAt(this.camera.position.x, 1.2, this.camera.position.z); if (Math.random() < 0.002) this.showCaption('The customer is staring directly at you.', 3); }
-      else {
+      const staring = customer.userData.suspicious && this.elapsed > 55;
+      if (staring) {
+        customer.lookAt(this.camera.position.x, 1.2, this.camera.position.z);
+        if (Math.random() < 0.002) this.showCaption('The customer is staring directly at you.', 3);
+      } else {
         const waypoint = customer.userData.waypoint as THREE.Vector3;
         if (customer.position.distanceTo(waypoint) < 0.7) waypoint.set(index ? -4.8 : 4.2, 0, index ? -6 : 5);
-        const dir = waypoint.clone().sub(customer.position); dir.y = 0; if (dir.lengthSq()) customer.position.add(dir.normalize().multiplyScalar(customer.userData.speed * dt)); customer.lookAt(waypoint.x, 1, waypoint.z);
+        const dir = waypoint.clone().sub(customer.position); dir.y = 0;
+        if (dir.lengthSq()) customer.position.add(dir.normalize().multiplyScalar(customer.userData.speed * dt));
+        customer.lookAt(waypoint.x, 1, waypoint.z);
+      }
+      const walk = Math.sin(this.elapsed * 5 + Number(customer.userData.phase || 0)) * (staring ? 0.04 : 0.42);
+      const cycle = customer.userData.walkCycle;
+      if (cycle) {
+        cycle.leftArm.rotation.x = walk * 0.65; cycle.rightArm.rotation.x = -walk * 0.65;
+        cycle.leftLeg.rotation.x = -walk * 0.8; cycle.rightLeg.rotation.x = walk * 0.8;
+        cycle.head.rotation.y = staring ? Math.sin(this.elapsed * 1.3) * 0.035 : 0;
       }
     });
     if (this.enemy) {
@@ -543,6 +685,12 @@ class Game {
         const dir = target.sub(this.enemy.position); const dist = dir.length();
         if (dist > 1.25) this.enemy.position.add(dir.normalize().multiplyScalar((state.currentNight >= 4 ? 1.4 : 0.86) * dt));
         this.enemy.lookAt(this.player.position.x, 1.2, this.player.position.z);
+        const gait = Math.sin(this.elapsed * 3.2) * 0.16;
+        const limbs = this.enemy.userData.limbs;
+        if (limbs) {
+          limbs.leftArm.rotation.x = gait; limbs.rightArm.rotation.x = -gait * 0.7;
+          limbs.leftLeg.rotation.x = -gait * 0.45; limbs.rightLeg.rotation.x = gait * 0.45;
+        }
         if (dist < 1.55 && Math.random() < 0.015) this.takeDamage(10, 'The Customer');
       }
       if (this.multiplayer && this.enemyActive) this.enemy.position.lerp(this.lastEnemyPosition, 0.45);
@@ -604,10 +752,13 @@ class Game {
       }
       let avatar = this.remotePlayers.get(data.id);
       if (!avatar) {
-        avatar = new THREE.Group(); const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.82, 4, 8), this.mat(data.color || '#b8c0c8')); body.position.y = 0.86; avatar.add(body);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), this.mat('#8b817b')); head.position.y = 1.6; avatar.add(head); this.scene.add(avatar); this.remotePlayers.set(data.id, avatar);
+        const uniform = data.color || '#b8c0c8';
+        avatar = this.createHumanModel({ jacket: uniform, pants: '#20292c', skin: '#927b6d', hair: '#171a1c', accent: '#c3a16f' });
+        this.scene.add(avatar); this.remotePlayers.set(data.id, avatar);
       }
-      avatar.visible = data.connected && !data.dead; avatar.position.set(data.x, 0, data.z); avatar.rotation.y = data.yaw;
+      avatar.visible = data.connected && !data.dead; avatar.position.set(data.x, 0, data.z);
+      // Human model front is +Z; local camera forward is -Z.
+      avatar.rotation.y = data.yaw + Math.PI;
     });
   }
   serverHorror(payload: any) { this.showCaption(payload?.message || 'Something is close.', 4); this.flickerLights(); this.playTone(80, 0.7, 'sawtooth', 0.12); }
