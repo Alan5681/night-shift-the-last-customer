@@ -231,6 +231,7 @@ class Game {
   private flashlightBeam: THREE.Mesh;
   private flashlightTarget = new THREE.Object3D();
   private flashlightFillTarget = new THREE.Object3D();
+  private flashlightScareTimer = 0;
   private battery = 100;
   private health = 100;
   private enemy: THREE.Group | null = null;
@@ -738,8 +739,29 @@ class Game {
       // A little electrical instability as the cell runs down, without random harsh strobing.
       const chargeFactor = 0.82 + (this.battery / 100) * 0.18;
       const pulse = 0.985 + Math.sin(this.elapsed * 17) * 0.015;
-      this.flashlight.intensity = 245 * chargeFactor * pulse;
-      this.flashlightFill.intensity = 52 * chargeFactor;
+      let fearFlicker = 1;
+      let beamOpacity = 0.052;
+      this.flashlightScareTimer = Math.max(0, this.flashlightScareTimer - dt);
+      if (this.enemyActive && this.enemy) {
+        const threat = this.enemy.position.clone().sub(this.player.position);
+        const distance = threat.length();
+        threat.y = 0;
+        const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+        const inBeam = distance < 15 && threat.normalize().dot(forward) > 0.48;
+        if (inBeam && distance < 11) {
+          const danger = THREE.MathUtils.clamp((11 - distance) / 11, 0, 1);
+          fearFlicker = Math.random() < danger * 0.22 ? 0.08 : 0.58 + Math.random() * 0.42;
+          beamOpacity = 0.018 + Math.random() * 0.025;
+          if (distance < 8 && this.flashlightScareTimer === 0) {
+            this.flashlightScareTimer = 8 + Math.random() * 9;
+            this.showCaption('…DON’T LET IT GET CLOSE.', 2.2);
+            this.playTone(42, 0.65, 'sawtooth', 0.09);
+          }
+        }
+      }
+      this.flashlight.intensity = 245 * chargeFactor * pulse * fearFlicker;
+      this.flashlightFill.intensity = 52 * chargeFactor * (fearFlicker < 0.2 ? 0.12 : 1);
+      (this.flashlightBeam.material as THREE.MeshBasicMaterial).opacity = beamOpacity;
       if (this.battery === 0) {
         this.flashlight.visible = false; this.flashlightFill.visible = false; this.flashlightBeam.visible = false;
         this.showCaption('Flashlight battery depleted.', 3);
