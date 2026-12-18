@@ -172,7 +172,7 @@ function addPlayer(socket, room, data) {
   }
   const player = existing || {
     id: playerId, name: cleanName(data.name || 'Night Worker'), ready: false,
-    x: -2 + room.players.size * 1.2, z: 3, yaw: 0,
+    x: -1.8 + room.players.size * 1.2, z: 10, yaw: 0,
     color: ['#d8e1ec', '#c6a48a', '#9eaec6', '#a8b99a'][room.players.size],
     input: { forward: 0, strafe: 0 }, dead: false,
     connected: true, disconnectedAt: null, spectating: false
