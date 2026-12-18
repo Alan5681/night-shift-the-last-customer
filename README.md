@@ -18,8 +18,11 @@ A browser-based first-person horror game prototype with a real Node.js + Socket.
 
 | Input | Action |
 |---|---|
-| W / A / S / D | Move |
-| Mouse | Look |
+| W / Arrow Up | Move forward in the direction the camera is facing |
+| A / Arrow Left | Move left |
+| S / Arrow Down | Move backward |
+| D / Arrow Right | Move right |
+| Mouse | Look (mouse right turns the view right; mouse up looks up) |
 | E | Interact with the object under the crosshair |
 | F | Toggle flashlight |
 | R | Revive a nearby downed teammate |
