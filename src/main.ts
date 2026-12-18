@@ -177,6 +177,35 @@ function toast(message: string) {
 }
 
 function startGame(multiplayer: boolean, snapshot?: any) {
+  if (state.gameActive) return;
+  state.gameActive = true;
+  renderLoadingScreen(() => startGameNow(multiplayer, snapshot));
+}
+function renderLoadingScreen(onComplete: () => void) {
+  app.innerHTML = `<main class="loading-screen" role="status" aria-live="polite">
+    <div class="loading-static" aria-hidden="true"></div><div class="loading-scanlines" aria-hidden="true"></div>
+    <div class="loading-frame">
+      <div class="loading-brand"><span class="loading-brand-mark">N</span><span>NIGHT SHIFT <small>THE LAST CUSTOMER</small></span></div>
+      <div class="loading-center"><div class="loading-warning">/// CONNECTION UNSTABLE — NIGHT OPERATIONS ///</div><div class="loading-word">LOADING<span class="loading-ellipsis">...</span></div><div class="loading-subtitle">PREPARING YOUR SHIFT</div></div>
+      <div class="loading-progress-wrap"><div class="loading-progress-meta"><span id="loading-status">INITIALIZING SECURITY SYSTEMS</span><b id="loading-percent">00%</b></div><div class="loading-track"><div class="loading-progress" id="loading-progress"></div><div class="loading-glitch" aria-hidden="true"></div></div><div class="loading-footer"><span>DO NOT TURN AROUND</span><span>24/7 MART // NIGHT ${String(state.selectedNight).padStart(2, '0')}</span></div></div>
+    </div>
+    <div class="loading-corner loading-corner-left">CAM_01<br>NO SIGNAL</div><div class="loading-corner loading-corner-right">REC <i></i></div>
+  </main>`;
+  const stages = [{at:0,label:'INITIALIZING SECURITY SYSTEMS'},{at:24,label:'RESTORING STORE POWER'},{at:51,label:'CHECKING CAMERA FEEDS'},{at:76,label:'UNLOCKING FRONT DOORS'},{at:100,label:'YOUR SHIFT BEGINS NOW'}];
+  let progress = 0;
+  const timer = window.setInterval(() => {
+    progress = Math.min(100, progress + (progress < 50 ? 7 : progress < 85 ? 5 : 3));
+    const bar = document.querySelector<HTMLElement>('#loading-progress');
+    const percent = document.querySelector<HTMLElement>('#loading-percent');
+    const status = document.querySelector<HTMLElement>('#loading-status');
+    if (bar) bar.style.width = `${progress}%`;
+    if (percent) percent.textContent = `${String(progress).padStart(2, '0')}%`;
+    const stage = [...stages].reverse().find(item => progress >= item.at);
+    if (status && stage) status.textContent = stage.label;
+    if (progress >= 100) { window.clearInterval(timer); window.setTimeout(onComplete, 320); }
+  }, 115);
+}
+function startGameNow(multiplayer: boolean, snapshot?: any) {
   state.multiplayer = multiplayer; state.gameActive = true; state.currentNight = snapshot?.night || state.selectedNight; state.health = 100; state.battery = 100;
   app.innerHTML = `<main class="game-shell"><div id="game-canvas"></div><div class="vignette"></div><div class="hud-top"><div class="hud-brand"><span class="hud-brand-mark">N</span><span class="hud-brand-copy"><b>NIGHT SHIFT</b><small> / ${MAP_NAMES[state.selectedMap]}</small></span></div><div class="night-clock"><small>NIGHT ${state.currentNight} — ${NIGHTS[state.currentNight - 1].toUpperCase()}</small><b id="clock">12:00 AM</b></div><button class="hud-pause" id="pause">Ⅱ</button></div><div class="crosshair">+</div><div class="hud-left"><div class="objective-header"><small><span class="hud-section-icon">☷</span> SHIFT OBJECTIVES</small><span id="objective-count">0 / 9</span></div><div id="objective-list"></div><div class="survival-bars"><div><span>♥ HEALTH</span><i><b id="health-fill" style="width:100%"></b></i></div><div><span>◉ FLASHLIGHT</span><i><b id="battery-fill" style="width:100%"></b></i></div></div></div><div class="hud-bottom"><div id="interact-hint">WASD MOVE <span>·</span> E INTERACT <span>·</span> F FLASHLIGHT</div><div id="prompt"></div></div><div class="event-caption" id="event-caption"></div><div class="chat-box" id="chat-box"><div id="chat-lines"></div><form id="chat-form"><input id="chat-input" maxlength="240" placeholder="Message your crew..." /><button>↗</button></form></div><div class="game-overlay hidden" id="game-overlay"></div></main>`;
   state.game = new Game(document.querySelector<HTMLDivElement>('#game-canvas')!, multiplayer, snapshot);
