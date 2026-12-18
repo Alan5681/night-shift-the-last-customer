@@ -20,3 +20,76 @@
 @media(max-width:720px){.hud-left{background:rgba(3,7,8,.9)}}
 
 .settings-panel select{height:42px;padding:0 12px;background:#101719;border:1px solid var(--line);color:var(--ink);outline:none;width:100%;}
+
+
+/* Premium night-operations interface refresh */
+.menu-screen{padding:clamp(22px,4vw,54px) clamp(22px,6vw,92px) 26px;background:radial-gradient(ellipse at 76% 45%,rgba(116,35,29,.19),transparent 34%),radial-gradient(ellipse at 20% 72%,rgba(44,74,70,.18),transparent 38%),linear-gradient(120deg,#050708,#101718 54%,#070a0b)}
+.menu-content{width:min(760px,100%);padding:clamp(24px,4vh,52px) 0}
+.menu-content:after{content:"";position:absolute;z-index:-1;left:-26px;top:10%;width:min(710px,94vw);height:82%;border:1px solid rgba(218,224,214,.055);background:linear-gradient(120deg,rgba(12,19,20,.55),rgba(12,19,20,.08));box-shadow:0 35px 100px #0005;pointer-events:none}
+.topbar{font-size:10px;letter-spacing:.2em}
+.brand-mark{font-weight:500;color:#d6ddd6}
+.brand-mark:before{content:"N";display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(205,164,99,.65);color:var(--amber);font:800 17px 'Barlow Condensed';box-shadow:inset 0 0 14px #c49b5e18}
+.main-title{font-size:clamp(88px,14vw,174px);line-height:.69;margin:46px 0 23px;letter-spacing:-.045em}
+.subtitle{font-size:clamp(14px,2vw,20px);letter-spacing:.38em;color:#d0d7d0}
+.tagline{max-width:430px;font-size:14px;color:#aab4ad;line-height:1.8;margin:28px 0 34px}
+.menu-actions{width:min(420px,100%);gap:9px}
+.menu-action{position:relative;min-height:61px;padding:9px 14px;justify-content:flex-start;gap:14px;border-radius:3px;overflow:hidden;letter-spacing:.06em}
+.menu-action:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:transparent;transition:.2s}
+.menu-action:hover:before{background:var(--amber)}
+.menu-action:hover{transform:translateX(4px);border-color:rgba(211,169,105,.5);background:rgba(194,151,88,.09)}
+.menu-action.primary-btn{background:linear-gradient(105deg,#c39a60,#d3ad78);border-color:#d0a66c;color:#111715;box-shadow:0 9px 28px #b98d4b20}
+.action-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:1px solid currentColor;border-radius:2px;font-size:17px;background:#0000000c}
+.menu-btn .action-icon{color:#cba46c;border-color:#cba46c55}
+.action-copy{display:flex;flex-direction:column;gap:4px;text-align:left;flex:1}
+.action-copy b{font:700 12px 'DM Mono',monospace;letter-spacing:.12em}
+.action-copy small{font:9px 'DM Mono',monospace;letter-spacing:.035em;color:#89948d}
+.primary-btn .action-copy small{color:#30382f}
+.action-arrow{font-size:17px;opacity:.65}
+.menu-bottom-note{border-top:1px solid rgba(220,228,218,.08);padding-top:16px;margin-top:28px}
+.section-title{font-size:clamp(48px,7vw,82px);letter-spacing:-.015em}
+.page-heading{display:flex;align-items:center;gap:16px;margin:18px 0 24px}
+.page-heading .section-title{margin:0 0 6px}
+.page-heading .section-copy{margin:0}
+.page-icon{width:52px;height:52px;display:grid;place-items:center;border:1px solid #c59c6155;color:var(--amber);font-size:23px;background:#c59c610d}
+.settings-panel,.online-panel,.lobby-panel{background:linear-gradient(145deg,rgba(19,27,28,.94),rgba(8,13,14,.91));border:1px solid rgba(203,215,207,.16);box-shadow:0 22px 65px #0005;border-radius:3px}
+.settings-panel{max-width:650px;padding:23px;gap:20px}
+.settings-group-title{padding-bottom:11px;border-bottom:1px solid rgba(215,225,216,.1);color:#c7a16c;font:9px 'DM Mono',monospace;letter-spacing:.16em}
+.settings-panel label{gap:11px;font-size:9px}
+.settings-panel select,.settings-panel input:not([type=range]):not([type=checkbox]),.setup-row input,.setup-row select{border-radius:2px;background:#090f10;border-color:#34403b;transition:border-color .2s,box-shadow .2s}
+.settings-panel select:focus,.settings-panel input:focus,.setup-row input:focus,.setup-row select:focus{border-color:#bd965e;box-shadow:0 0 0 3px #bd965e18}
+.settings-panel input[type=range]{accent-color:#c49a61;height:5px;cursor:pointer}
+.toggle-row{padding:12px 0;border-top:1px solid rgba(215,225,216,.07)}
+.primary-btn,.menu-btn,.outline-btn{border-radius:2px}
+.map-card{border-radius:3px;background:linear-gradient(155deg,#172223,#0c1112);transition:transform .2s,border-color .2s,box-shadow .2s}
+.map-card:hover{transform:translateY(-3px);border-color:#b89461}
+.map-card.selected{box-shadow:0 0 0 1px #c49b5e55,0 12px 30px #0006}
+.map-thumb{position:relative;height:105px;filter:saturate(.72)}
+.map-thumb:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(3,7,8,.65));}
+.map-card b{font-size:15px;margin:11px 12px 0}
+.map-card small,.map-card i{margin-left:12px}
+.top-status{color:#b3beb5}
+.hud-top{padding:19px 25px;align-items:center}
+.hud-brand{display:flex;align-items:center;gap:9px}
+.hud-brand-mark{display:grid;place-items:center;width:28px;height:28px;border:1px solid #c39a6055;color:#d1a66a;font:800 17px 'Barlow Condensed'}
+.hud-brand-copy{display:flex;flex-direction:column;gap:3px}
+.hud-brand-copy b{font-size:10px;letter-spacing:.16em}
+.hud-brand-copy small{font-size:8px;color:#9da9a0}
+.night-clock{padding:8px 16px;background:#05090a99;border:1px solid #d5ddd21c}
+.hud-pause{border-radius:2px;width:40px;height:38px;color:#d2ad76;transition:.2s}
+.hud-pause:hover{background:#b78e5522;border-color:#c49b5e}
+.hud-left{border-radius:2px;border-left:2px solid #c19a60;padding:16px}
+.objective-header{align-items:center}
+.objective-header small{display:flex;align-items:center;gap:7px}
+.hud-section-icon{font-size:14px;color:#caa36d}
+.objective{padding:6px 0;font-size:9px}
+.objective-check{font-size:13px}
+.survival-bars{gap:12px}
+.survival-bars i{height:5px;border-radius:5px;overflow:hidden}
+.survival-bars b{transition:width .2s}
+.crosshair{font-size:17px;font-weight:300}
+.event-caption{border-left:2px solid #a74a40;letter-spacing:.12em;backdrop-filter:blur(9px)}
+.game-overlay{backdrop-filter:blur(12px)}
+.pause-card{border-radius:3px;box-shadow:0 25px 90px #000b;border-top:2px solid #c49b5e}
+.chat-box{border-radius:3px;backdrop-filter:blur(9px)}
+.toast{border-radius:3px;border-left:2px solid #c49b5e}
+@media(max-width:720px){.menu-screen{padding:18px 20px 20px}.menu-content{padding:22px 0}.menu-content:after{left:-10px;width:calc(100% + 20px)}.main-title{font-size:clamp(82px,23vw,116px);margin-top:37px}.menu-action{min-height:57px}.map-thumb{height:75px}.settings-panel{padding:16px}.hud-brand-copy small{max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hud-left{top:77px}.page-heading{align-items:flex-start}}
