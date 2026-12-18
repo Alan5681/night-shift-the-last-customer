@@ -257,7 +257,7 @@ class Game {
   constructor(private mount: HTMLDivElement, multiplayer: boolean, snapshot?: any) {
     this.multiplayer = multiplayer; this.currentMap = multiplayer ? (state.lobby?.map || 'store') : state.selectedMap;
     this.mapLabel = MAP_NAMES[this.currentMap]; this.lobbySnapshot = snapshot;
-    const quality = state.settings.quality || 'medium';
+    const quality = (state.settings.quality || 'medium') as 'super-low' | 'low' | 'medium' | 'high';
     const graphics = { 'super-low': { pixelRatio: 0.65, shadows: false }, low: { pixelRatio: 0.85, shadows: false }, medium: { pixelRatio: 1.2, shadows: true }, high: { pixelRatio: 1.7, shadows: true } }[quality];
     this.renderer = new THREE.WebGLRenderer({ antialias: quality === 'high' || quality === 'medium', powerPreference: quality === 'super-low' || quality === 'low' ? 'low-power' : 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, graphics.pixelRatio)); this.renderer.setSize(innerWidth, innerHeight);
