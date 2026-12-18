@@ -263,7 +263,7 @@ class Game {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.mount.append(this.renderer.domElement);
     this.scene.background = new THREE.Color('#030506'); this.scene.fog = new THREE.FogExp2('#090e10', 0.052);
-    this.camera.position.set(0, 1.65, 5); this.camera.rotation.order = 'YXZ'; this.camera.rotation.set(0, this.yaw, 0, 'YXZ'); this.player.position.set(0, 0, 5); this.player.add(this.camera); this.scene.add(this.player);
+    this.camera.position.set(0, 1.65, 0); this.camera.rotation.order = 'YXZ'; this.yaw = 0; this.camera.rotation.set(0, this.yaw, 0, 'YXZ'); this.player.position.set(0, 0, 10); this.player.add(this.camera); this.scene.add(this.player);
     const flashlight = new THREE.SpotLight(0xd8e8ff, 92, 25, Math.PI / 9, 0.42, 1.35);
     flashlight.position.set(0, 0, 0); flashlight.target = this.flashlightTarget; this.camera.add(flashlight); this.camera.add(this.flashlightTarget);
     this.flashlightTarget.position.set(0, 0, -1); this.flashlight = flashlight;
