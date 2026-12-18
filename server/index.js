@@ -303,8 +303,8 @@ io.on('connection', socket => {
     if (!room?.started || !player || player.dead || player.spectating) return;
     const legacyForward=Number(Boolean(data?.forward))-Number(Boolean(data?.back));
     const legacyStrafe=Number(Boolean(data?.right))-Number(Boolean(data?.left));
-    const forward=Number.isFinite(Number(data?.forward))?Number(data.forward):legacyForward;
-    const strafe=Number.isFinite(Number(data?.strafe))?Number(data.strafe):legacyStrafe;
+    const forward=typeof data?.forward === 'number' && Number.isFinite(data.forward) ? data.forward : legacyForward;
+    const strafe=typeof data?.strafe === 'number' && Number.isFinite(data.strafe) ? data.strafe : legacyStrafe;
     player.input={forward:Math.max(-1,Math.min(1,forward)),strafe:Math.max(-1,Math.min(1,strafe))};
     player.yaw = Number.isFinite(data?.yaw) ? data.yaw : player.yaw;
   });
