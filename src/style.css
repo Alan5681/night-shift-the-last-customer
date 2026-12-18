@@ -93,3 +93,55 @@
 .chat-box{border-radius:3px;backdrop-filter:blur(9px)}
 .toast{border-radius:3px;border-left:2px solid #c49b5e}
 @media(max-width:720px){.menu-screen{padding:18px 20px 20px}.menu-content{padding:22px 0}.menu-content:after{left:-10px;width:calc(100% + 20px)}.main-title{font-size:clamp(82px,23vw,116px);margin-top:37px}.menu-action{min-height:57px}.map-thumb{height:75px}.settings-panel{padding:16px}.hud-brand-copy small{max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hud-left{top:77px}.page-heading{align-items:flex-start}}
+
+
+/* Title-screen rebuild — cinematic two-panel horror composition */
+.menu-screen:has(.title-screen-layout){min-height:100svh;overflow-x:hidden;background:radial-gradient(ellipse at 74% 40%,#3b1110 0%,transparent 31%),linear-gradient(115deg,#030506 0%,#0b0e0f 52%,#030405 100%);padding:clamp(18px,3vw,42px) clamp(18px,4vw,58px) 20px}
+.menu-screen:has(.title-screen-layout):before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px);mask-image:linear-gradient(90deg,#000,transparent 75%)}
+.title-screen-layout{position:relative;z-index:1;display:grid;grid-template-columns:minmax(340px,.88fr) minmax(360px,1.12fr);gap:clamp(22px,4vw,64px);align-items:center;width:min(1420px,100%);margin:auto;padding:clamp(18px,3vh,38px) 0}
+.title-screen-hero{position:relative;min-width:0;padding:clamp(8px,2vw,24px) 0}
+.hero-kicker{display:flex;align-items:center;gap:10px;color:#c9bdb2;font:9px 'DM Mono',monospace;letter-spacing:.2em}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#c52620;box-shadow:0 0 13px #e22b23;animation:incidentPulse 1.8s infinite}
+@keyframes incidentPulse{50%{opacity:.35;box-shadow:0 0 2px #e22b23}}
+.title-screen-layout .main-title{font:900 clamp(84px,10vw,150px)/.72 'Barlow Condensed',Impact,sans-serif;letter-spacing:-.055em;margin:clamp(24px,5vh,58px) 0 20px;color:#e6e5df;text-shadow:0 4px 0 #242424,0 12px 45px #000,0 0 30px #9d201b35}
+.title-screen-layout .main-title span{color:#a9201d;text-shadow:0 3px 0 #300907,0 0 30px #b21e1938}
+.title-screen-layout .subtitle{font:800 clamp(13px,1.7vw,20px) 'Barlow Condensed',sans-serif;letter-spacing:.27em;color:#d8d1c7;margin-left:4px}
+.title-screen-layout .tagline{max-width:390px;color:#aaa9a2;font-size:13px;line-height:1.7;margin:22px 0 25px}
+.title-screen-layout .menu-actions{width:min(390px,100%);gap:7px}
+.title-screen-layout .menu-action{min-height:54px;border-radius:0;padding:7px 13px;background:linear-gradient(100deg,#17191a,#090b0c);border:1px solid #56504b;box-shadow:inset 0 0 18px #fff00005,0 5px 18px #0008}
+.title-screen-layout .menu-action.primary-btn{background:linear-gradient(100deg,#8f1715,#4a0c0d);border-color:#b52b24;color:#f2e8df;box-shadow:inset 0 0 22px #f33a2520,0 5px 22px #9d171733}
+.title-screen-layout .menu-action:hover{transform:translateX(5px);border-color:#d14a3e;background-color:#26100f}
+.title-screen-layout .menu-action.primary-btn:hover{background:linear-gradient(100deg,#b3221d,#64100f)}
+.title-screen-layout .action-icon{width:34px;height:34px;border:1px solid #857c73;color:#e5ddd4;background:#0008}
+.title-screen-layout .menu-action.primary-btn .action-icon{border-color:#d9877b;color:#fff}
+.title-screen-layout .action-copy b{font-size:11px;letter-spacing:.15em}
+.title-screen-layout .action-copy small{color:#aaa39a}
+.title-screen-layout .menu-bottom-note{max-width:440px;margin-top:20px;padding-top:12px;color:#77736d;font-size:8px}
+.title-screen-side{min-width:0;display:grid;gap:13px}
+.store-preview{height:clamp(270px,39vw,490px);min-height:270px;position:relative;overflow:hidden;border:1px solid #554d48;background:linear-gradient(180deg,#080a10 0%,#17191b 34%,#0a0b0c 100%);box-shadow:0 20px 70px #000c,inset 0 0 60px #000}
+.store-preview:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 13%,#c7b9a055 0 2%,transparent 20%),linear-gradient(180deg,transparent 0 48%,#090b0c 100%),repeating-linear-gradient(90deg,transparent 0 11%,#c0a37a13 11.2% 11.5%,transparent 11.8% 22%);opacity:.85}
+.store-preview:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0009,transparent 24% 76%,#0009),linear-gradient(0deg,#000b,transparent 35%);pointer-events:none}
+.preview-top,.preview-bottom{position:absolute;z-index:4;left:15px;right:15px;display:flex;justify-content:space-between;font:8px 'DM Mono',monospace;letter-spacing:.13em;color:#d4d0c7}
+.preview-top{top:13px}.preview-top b{color:#d84a40}.preview-top i{display:inline-block;width:6px;height:6px;margin-left:4px;border-radius:50%;background:#e23b32;box-shadow:0 0 9px #e23b32}
+.preview-bottom{bottom:12px;color:#b2aaa0}
+.store-neon{position:absolute;z-index:2;top:19%;left:50%;transform:translateX(-50%);padding:5px 20px;border:2px solid #9d3028;background:#160708;color:#e33c32;font:900 clamp(24px,4vw,48px) 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-shadow:0 0 15px #e63228;box-shadow:0 0 24px #bd211d55,inset 0 0 15px #c42b2733}
+.store-aisle{position:absolute;z-index:1;top:37%;bottom:14%;width:24%;border:1px solid #6c6256;background:repeating-linear-gradient(180deg,#171b1b 0 13%,#8c6c4a 14% 15%,#1a1c1b 16% 28%);box-shadow:inset 0 0 25px #000,0 0 25px #000}
+.aisle-left{left:3%;transform:perspective(180px) rotateY(13deg)}.aisle-right{right:3%;transform:perspective(180px) rotateY(-13deg)}
+.store-counter{position:absolute;z-index:2;left:25%;right:25%;bottom:13%;height:22%;background:linear-gradient(180deg,#37302a,#100e0d 65%);border:1px solid #625044;transform:perspective(280px) rotateX(-4deg);box-shadow:0 12px 22px #000}
+.store-door{position:absolute;z-index:1;left:40%;top:35%;width:20%;height:39%;border:3px solid #4a4944;background:linear-gradient(90deg,#0a1014,#25282a 45%,#0a0e11);box-shadow:inset 0 0 25px #000,0 0 22px #000}
+.threat-strip{border:1px solid #393330;background:linear-gradient(110deg,#100d0d,#080909);padding:11px 13px}
+.threat-heading{display:flex;justify-content:space-between;color:#d2c9bd;font:8px 'DM Mono',monospace;letter-spacing:.17em;margin-bottom:9px}
+.threat-heading span{color:#a62b25}
+.threat-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.threat-card{min-height:58px;display:grid;grid-template-columns:35px 1fr;grid-template-rows:1fr 1fr;column-gap:9px;align-items:center;padding:5px 8px;background:#111313;border:1px solid #292b2a}
+.threat-silhouette{grid-row:1/3;width:28px;height:42px;background:radial-gradient(ellipse at 50% 20%,#070707 0 27%,transparent 29%),linear-gradient(#080808,#020202);filter:drop-shadow(0 0 7px #9b211c55);border-radius:50% 50% 12% 12%}
+.threat-card b{align-self:end;color:#d5d0c8;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.threat-card small{align-self:start;color:#807a72;font:7px 'DM Mono',monospace}
+.threat-card-red{border-color:#61211e}.threat-eye{grid-row:1/3;display:grid;place-items:center;color:#d72d27;font-size:25px;text-shadow:0 0 12px #e21e18}
+.equipment-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.equipment-strip>div{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #353534;background:linear-gradient(145deg,#17191a,#080909);color:#d8d2c8}
+.equipment-strip span{font-size:22px;color:#b8b2a8}.equipment-strip>div:last-child span{color:#b82a25}
+.equipment-strip small{font:7px 'DM Mono',monospace;letter-spacing:.1em;color:#817d76}
+.menu-screen:has(.title-screen-layout) .menu-footer{width:min(1420px,100%);margin:0 auto;border-color:#ffffff18}
+@media(max-width:900px){.title-screen-layout{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:22px}.title-screen-layout .main-title{font-size:clamp(76px,10vw,112px)}.store-preview{height:320px}}
+@media(max-width:680px){.menu-screen:has(.title-screen-layout){padding:14px 14px 18px}.title-screen-layout{grid-template-columns:1fr;gap:18px;padding:14px 0}.title-screen-layout .main-title{font-size:clamp(78px,20vw,116px);margin:24px 0 16px}.title-screen-layout .tagline{margin:16px 0 20px}.title-screen-layout .menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.title-screen-layout .menu-action{min-height:51px;gap:7px;padding:6px 8px}.title-screen-layout .action-icon{width:27px;height:27px;flex-basis:27px;font-size:13px}.title-screen-layout .action-copy b{font-size:9px}.title-screen-layout .action-copy small{font-size:7px}.title-screen-layout .action-arrow{display:none}.title-screen-layout .menu-bottom-note{font-size:7px}.title-screen-side{gap:9px}.store-preview{height:245px;min-height:245px}.threat-strip{padding:8px}.equipment-strip>div{min-height:48px}.menu-screen:has(.title-screen-layout) .menu-footer{font-size:7px}}
