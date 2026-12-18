@@ -653,12 +653,20 @@ class Game {
   // Shared swept-step collision for the player and AI actors. Resolve X and Z
   // separately so actors slide along walls instead of getting stuck on corners.
   private moveActorWithCollision(actor: THREE.Object3D, dx: number, dz: number, radius = 0.32, height = 1.9) {
+    // Use a circular actor footprint against each obstacle rectangle. A square
+    // Box3 actor footprint falsely blocks the empty corners around shelves,
+    // counters and desks, making their collision feel larger than the models.
     const blocked = (x: number, z: number) => {
-      const bounds = new THREE.Box3(
-        new THREE.Vector3(x - radius, 0, z - radius),
-        new THREE.Vector3(x + radius, height, z + radius)
-      );
-      return this.obstacles.some(obstacle => obstacle.intersectsBox(bounds));
+      const actorBottom = actor.position.y;
+      const actorTop = actorBottom + height;
+      return this.obstacles.some(obstacle => {
+        if (actorTop <= obstacle.min.y || actorBottom >= obstacle.max.y) return false;
+        const closestX = THREE.MathUtils.clamp(x, obstacle.min.x, obstacle.max.x);
+        const closestZ = THREE.MathUtils.clamp(z, obstacle.min.z, obstacle.max.z);
+        const offsetX = x - closestX;
+        const offsetZ = z - closestZ;
+        return offsetX * offsetX + offsetZ * offsetZ < radius * radius;
+      });
     };
     const nextX = actor.position.x + dx;
     if (!blocked(nextX, actor.position.z)) actor.position.x = nextX;
