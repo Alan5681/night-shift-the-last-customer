@@ -227,7 +227,10 @@ class Game {
   private taskIds: TaskId[] = ['scan-1','scan-2','scan-3','restock-1','restock-2','clean-1','inspect-phone','check-cameras','lock-front-door'];
   private flashlightOn = true;
   private flashlight: THREE.SpotLight;
+  private flashlightFill: THREE.SpotLight;
+  private flashlightBeam: THREE.Mesh;
   private flashlightTarget = new THREE.Object3D();
+  private flashlightFillTarget = new THREE.Object3D();
   private battery = 100;
   private health = 100;
   private enemy: THREE.Group | null = null;
@@ -267,9 +270,25 @@ class Game {
     this.mount.append(this.renderer.domElement);
     this.scene.background = new THREE.Color('#030506'); this.scene.fog = new THREE.FogExp2('#090e10', 0.052);
     this.camera.position.set(0, 1.65, 0); this.camera.rotation.order = 'YXZ'; this.yaw = 0; this.camera.rotation.set(0, this.yaw, 0, 'YXZ'); this.player.position.set(0, 0, 10); this.player.add(this.camera); this.scene.add(this.player);
-    const flashlight = new THREE.SpotLight(0xd8e8ff, 92, 25, Math.PI / 9, 0.42, 1.35);
-    flashlight.position.set(0, 0, 0); flashlight.target = this.flashlightTarget; this.camera.add(flashlight); this.camera.add(this.flashlightTarget);
-    this.flashlightTarget.position.set(0, 0, -1); this.flashlight = flashlight;
+    // Layered, camera-mounted flashlight: a tight high-intensity hotspot plus a softer
+    // wide spill. Both follow the camera exactly, so the beam stays aligned while looking.
+    const flashlight = new THREE.SpotLight(0xe5f0ff, 245, 42, Math.PI / 8.2, 0.58, 1.05);
+    flashlight.position.set(0, 0, 0); flashlight.target = this.flashlightTarget;
+    flashlight.castShadow = state.settings.quality === 'high' || state.settings.quality === 'medium';
+    flashlight.shadow.mapSize.set(graphicsShadowMapSize() * 2, graphicsShadowMapSize() * 2);
+    flashlight.shadow.bias = -0.00012; flashlight.shadow.normalBias = 0.025;
+    this.camera.add(flashlight); this.camera.add(this.flashlightTarget);
+    this.flashlightTarget.position.set(0, 0, -1);
+    const fill = new THREE.SpotLight(0xb9d5ff, 52, 27, Math.PI / 4.1, 0.82, 1.25);
+    fill.position.set(0, 0, 0); fill.target = this.flashlightFillTarget;
+    this.camera.add(fill); this.camera.add(this.flashlightFillTarget);
+    this.flashlightFillTarget.position.set(0, 0, -1);
+    const beamGeometry = new THREE.ConeGeometry(2.55, 18, 40, 1, true);
+    const beamMaterial = new THREE.MeshBasicMaterial({ color: 0xbcd7ff, transparent: true, opacity: 0.052, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const beam = new THREE.Mesh(beamGeometry, beamMaterial);
+    beam.rotation.x = Math.PI / 2; beam.position.set(0, 0, -9);
+    beam.renderOrder = 1; this.camera.add(beam);
+    this.flashlight = flashlight; this.flashlightFill = fill; this.flashlightBeam = beam;
     this.buildMap(); this.buildAtmosphere(); this.buildCustomers(); this.buildEnemy();
     this.pauseOverlay = document.querySelector('#game-overlay')!;
     this.bindControls(); this.setupAudio();
@@ -566,7 +585,7 @@ class Game {
     if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.code)) e.preventDefault();
     this.keys.add(e.code);
     if (e.code === 'KeyE' && !e.repeat) this.interact();
-    if (e.code === 'KeyF' && !e.repeat) { this.flashlightOn = !this.flashlightOn; this.flashlight.visible = this.flashlightOn && this.battery > 0; this.soundClick(); }
+    if (e.code === 'KeyF' && !e.repeat) { this.flashlightOn = !this.flashlightOn; const active = this.flashlightOn && this.battery > 0; this.flashlight.visible = active; this.flashlightFill.visible = active; this.flashlightBeam.visible = active; this.soundClick(); }
     if (e.code === 'KeyR' && !e.repeat) this.tryRevive();
     if (e.code === 'Escape') this.togglePause();
   };
@@ -714,7 +733,18 @@ class Game {
     }
     if (this.elapsed > 72 && state.currentNight >= 2 && !this.multiplayer) this.enemyActive = true;
     if (this.elapsed > 85 && state.currentNight >= 3 && this.customers[1]) this.customers[1].userData.suspicious = true;
-    if (this.battery > 0 && this.flashlightOn) { this.battery = Math.max(0, this.battery - dt * 0.36); if (this.battery === 0) { this.flashlight.visible = false; this.showCaption('Flashlight battery depleted.', 3); } }
+    if (this.battery > 0 && this.flashlightOn) {
+      this.battery = Math.max(0, this.battery - dt * 0.36);
+      // A little electrical instability as the cell runs down, without random harsh strobing.
+      const chargeFactor = 0.82 + (this.battery / 100) * 0.18;
+      const pulse = 0.985 + Math.sin(this.elapsed * 17) * 0.015;
+      this.flashlight.intensity = 245 * chargeFactor * pulse;
+      this.flashlightFill.intensity = 52 * chargeFactor;
+      if (this.battery === 0) {
+        this.flashlight.visible = false; this.flashlightFill.visible = false; this.flashlightBeam.visible = false;
+        this.showCaption('Flashlight battery depleted.', 3);
+      }
+    }
     const batteryBar = document.querySelector<HTMLElement>('#battery-fill'); if (batteryBar) batteryBar.style.width = `${this.battery}%`;
     this.updateProductInteractions();
   }
