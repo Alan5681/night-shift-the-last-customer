@@ -382,8 +382,9 @@ setInterval(() => {
       const length = Math.hypot(forward, strafe) || 1;
       const speed = 3.6 * dt;
       const f = forward / length, s = strafe / length;
-      const dx = (Math.sin(player.yaw) * f + Math.cos(player.yaw) * s) * speed;
-      const dz = (-Math.cos(player.yaw) * f + Math.sin(player.yaw) * s) * speed;
+      // Keep authoritative co-op movement aligned with the client's camera axes.
+      const dx = (-Math.sin(player.yaw) * f + Math.cos(player.yaw) * s) * speed;
+      const dz = (-Math.cos(player.yaw) * f - Math.sin(player.yaw) * s) * speed;
       const nx = Math.max(-11.2, Math.min(11.2, player.x + dx));
       const nz = Math.max(-11.2, Math.min(11.2, player.z + dz));
       // Store shelving / counter collision blocks.
