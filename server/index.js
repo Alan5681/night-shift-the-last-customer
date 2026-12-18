@@ -174,7 +174,7 @@ function addPlayer(socket, room, data) {
     id: playerId, name: cleanName(data.name || 'Night Worker'), ready: false,
     x: -2 + room.players.size * 1.2, z: 3, yaw: 0,
     color: ['#d8e1ec', '#c6a48a', '#9eaec6', '#a8b99a'][room.players.size],
-    input: { forward: false, back: false, left: false, right: false }, dead: false,
+    input: { forward: 0, strafe: 0 }, dead: false,
     connected: true, disconnectedAt: null, spectating: false
   };
   player.name = cleanName(data.name || player.name);
@@ -301,10 +301,11 @@ io.on('connection', socket => {
     const room = lobbies.get(socket.data.roomCode);
     const player = room?.players.get(socket.data.playerId);
     if (!room?.started || !player || player.dead || player.spectating) return;
-    player.input = {
-      forward: Boolean(data?.forward), back: Boolean(data?.back),
-      left: Boolean(data?.left), right: Boolean(data?.right)
-    };
+    const legacyForward=Number(Boolean(data?.forward))-Number(Boolean(data?.back));
+    const legacyStrafe=Number(Boolean(data?.right))-Number(Boolean(data?.left));
+    const forward=Number.isFinite(Number(data?.forward))?Number(data.forward):legacyForward;
+    const strafe=Number.isFinite(Number(data?.strafe))?Number(data.strafe):legacyStrafe;
+    player.input={forward:Math.max(-1,Math.min(1,forward)),strafe:Math.max(-1,Math.min(1,strafe))};
     player.yaw = Number.isFinite(data?.yaw) ? data.yaw : player.yaw;
   });
 
@@ -377,8 +378,8 @@ setInterval(() => {
     const dt = 0.05;
     for (const player of room.players.values()) {
       if (!player.connected || player.dead) continue;
-      const forward = Number(player.input.forward) - Number(player.input.back);
-      const strafe = Number(player.input.right) - Number(player.input.left);
+      const forward=Number(player.input.forward)||0;
+      const strafe=Number(player.input.strafe)||0;
       const length = Math.hypot(forward, strafe) || 1;
       const speed = 3.6 * dt;
       const f = forward / length, s = strafe / length;
