@@ -386,17 +386,23 @@ setInterval(() => {
       // Keep authoritative co-op movement aligned with the client's camera axes.
       const dx = (-Math.sin(player.yaw) * f + Math.cos(player.yaw) * s) * speed;
       const dz = (-Math.cos(player.yaw) * f - Math.sin(player.yaw) * s) * speed;
-      const nx = Math.max(-11.2, Math.min(11.2, player.x + dx));
-      const nz = Math.max(-11.2, Math.min(11.2, player.z + dz));
-      // Store shelving / counter collision blocks.
-      const blocked = (x, z) => {
-        const blocks = [
-          [-6.8, -3.8, -3.0, 1.0], [-2.4, 1.2, -3.0, 1.0],
-          [2.2, 6.6, -3.0, 1.0], [6.8, 9.7, 1.0, 2.4],
-          [-9.2, -5.4, -9.6, -7.8], [1.0, 5.5, -9.6, -7.8]
-        ];
-        return blocks.some(([x1, x2, z1, z2]) => x > x1 - 0.42 && x < x2 + 0.42 && z > z1 - 0.42 && z < z2 + 0.42);
-      };
+      // Collision volumes mirror the static store geometry. The same test is
+      // used for players and the server-authoritative creature in co-op.
+      const solidRects = [
+        // Five merchandise shelving units.
+        [-6.325, -4.075, -4.95, -1.45], [-1.125, 1.125, -4.95, -1.45],
+        [4.075, 6.325, -4.95, -1.45], [-6.325, -4.075, 0.45, 3.95],
+        [4.075, 6.325, 0.45, 3.95],
+        // Checkout counter, phone desk, security desk and staff-only partition.
+        [-3.7, 3.7, 7.675, 9.125], [-9.8, -7.6, 7.2, 8.4],
+        [6.7, 9.3, 7.15, 8.45], [-8.92, -8.68, -12.05, -7.55]
+      ];
+      const blocked = (x, z, radius = 0.36) =>
+        x < -12.05 || x > 12.05 || z < -12.05 || z > 12.05 ||
+        solidRects.some(([x1, x2, z1, z2]) =>
+          x > x1 - radius && x < x2 + radius && z > z1 - radius && z < z2 + radius);
+      const nx = player.x + dx;
+      const nz = player.z + dz;
       if (!blocked(nx, player.z)) player.x = nx;
       if (!blocked(player.x, nz)) player.z = nz;
     }
@@ -417,8 +423,11 @@ setInterval(() => {
         const dist = Math.hypot(dx, dz) || 1;
         const speed = room.night >= 4 ? 1.35 : 0.82;
         if (dist > 1.35) {
-          room.enemy.x += dx / dist * speed * dt;
-          room.enemy.z += dz / dist * speed * dt;
+          const enemyRadius = 0.48;
+          const enemyX = room.enemy.x + dx / dist * speed * dt;
+          const enemyZ = room.enemy.z + dz / dist * speed * dt;
+          if (!blocked(enemyX, room.enemy.z, enemyRadius)) room.enemy.x = enemyX;
+          if (!blocked(room.enemy.x, enemyZ, enemyRadius)) room.enemy.z = enemyZ;
           room.enemy.mode = dist < 6 ? 'hunting' : 'searching';
         } else {
           room.enemy.mode = 'attack';
